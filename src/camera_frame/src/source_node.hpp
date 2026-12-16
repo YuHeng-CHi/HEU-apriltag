@@ -5,8 +5,7 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-namespace camera_frame
-{
+namespace camera_frame{
 // 创建回放/相机源节点。SourceNode 的具体定义在 source_node.cpp 中，这里只暴露工厂函数；
 // 返回 rclcpp::Node 的共享指针，方便 main 和组件容器统一使用。
 std::shared_ptr<rclcpp::Node> make_source_node(const rclcpp::NodeOptions &options);
