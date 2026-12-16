@@ -1,0 +1,23 @@
+# recognition_frame 识别节点参数（ROS 2 参数文件格式）。
+# 第一层键必须是节点名 /recognition_frame（与 launch 里的 name 一致），
+# 第二层必须是 ros__parameters（两个下划线），否则整份文件会静默失效。
+# 注意：仓库根目录的 config/board.yaml 是 OpenCV FileStorage 格式（%YAML:1.0），
+# 不能直接当 ROS 2 参数文件使用；这里重复列出板参数，并保持数值一致。
+/recognition_frame:
+  ros__parameters:
+    # ---- ChArUco 板参数 ----
+    dictionary: "DICT_4X4_50"     # 与板配套的码表
+    squares_x: 6                  # X 方向格数
+    squares_y: 6                  # Y 方向格数
+    square_length_m: 0.15         # 每格边长（米）
+    marker_length_m: 0.12         # marker 边长（米）
+    legacy_pattern: true          # OpenCV 4.6+ 兼容 4.5.x 打印的板图案
+    min_charuco_corners: 6        # 至少多少个 ChArUco 内角点才尝试解算
+
+    # ---- 解算与输出 ----
+    output_frame_id: "camera_frame"  # 位姿输出使用的坐标系
+    max_reproj_error_px: 2.0         # 平均重投影误差门限（像素）
+    publish_debug_image: true        # 是否发布 /recognition/debug_image
+
+    # ---- 输入看门狗 ----
+    input_timeout_sec: 1.0           # 超过该时间无新图像则判定断流（STALE）
