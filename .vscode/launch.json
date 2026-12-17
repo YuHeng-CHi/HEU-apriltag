@@ -1,0 +1,193 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ROS2: 调试回放节点（camera_frame）",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/install/camera_frame/lib/camera_frame/camera_source_node",
+      "args": [
+        "--ros-args",
+        "-p",
+        "video_path:=${input:videoPath}",
+        "-p",
+        "camera_info_url:=file://${input:cameraInfo}",
+        "-p",
+        "loop:=true"
+      ],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "ROS_DISTRO",
+          "value": "humble"
+        },
+        {
+          "name": "ROS_VERSION",
+          "value": "2"
+        },
+        {
+          "name": "ROS_PYTHON_VERSION",
+          "value": "3"
+        },
+        {
+          "name": "AMENT_PREFIX_PATH",
+          "value": "/opt/ros/humble:${workspaceFolder}/install/interfaces:${workspaceFolder}/install/camera_frame"
+        },
+        {
+          "name": "COLCON_PREFIX_PATH",
+          "value": "${workspaceFolder}/install"
+        },
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "/opt/ros/humble/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/opt/rviz_ogre_vendor/lib:${workspaceFolder}/install/interfaces/lib:${workspaceFolder}/install/camera_frame/lib:${workspaceFolder}/install/camera_frame/lib/camera_frame"
+        },
+        {
+          "name": "PYTHONPATH",
+          "value": "/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages:${workspaceFolder}/install/interfaces/local/lib/python3.10/dist-packages"
+        }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "ROS2: 构建（colcon build）"
+    },
+    {
+      "name": "ROS2: 调试识别节点（recognition_frame）",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/install/recognition_frame/lib/recognition_frame/recognition_node",
+      "args": [
+        "--ros-args",
+        "--params-file",
+        "${workspaceFolder}/src/recognition_frame/config/recognition.yaml"
+      ],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "ROS_DISTRO",
+          "value": "humble"
+        },
+        {
+          "name": "ROS_VERSION",
+          "value": "2"
+        },
+        {
+          "name": "ROS_PYTHON_VERSION",
+          "value": "3"
+        },
+        {
+          "name": "AMENT_PREFIX_PATH",
+          "value": "/opt/ros/humble:${workspaceFolder}/install/interfaces:${workspaceFolder}/install/camera_frame:${workspaceFolder}/install/recognition_frame"
+        },
+        {
+          "name": "COLCON_PREFIX_PATH",
+          "value": "${workspaceFolder}/install"
+        },
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "/opt/ros/humble/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/opt/rviz_ogre_vendor/lib:${workspaceFolder}/install/interfaces/lib:${workspaceFolder}/install/camera_frame/lib:${workspaceFolder}/install/recognition_frame/lib"
+        },
+        {
+          "name": "PYTHONPATH",
+          "value": "/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages:${workspaceFolder}/install/interfaces/local/lib/python3.10/dist-packages"
+        }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "ROS2: 构建（colcon build）"
+    },
+    {
+      "name": "ROS2: 调试自定义节点（gdb）",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/install/${input:rosPkg}/lib/${input:rosPkg}/${input:rosNode}",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "ROS_DISTRO",
+          "value": "humble"
+        },
+        {
+          "name": "ROS_VERSION",
+          "value": "2"
+        },
+        {
+          "name": "ROS_PYTHON_VERSION",
+          "value": "3"
+        },
+        {
+          "name": "AMENT_PREFIX_PATH",
+          "value": "/opt/ros/humble:${workspaceFolder}/install/interfaces:${workspaceFolder}/install/${input:rosPkg}"
+        },
+        {
+          "name": "COLCON_PREFIX_PATH",
+          "value": "${workspaceFolder}/install"
+        },
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "/opt/ros/humble/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/opt/rviz_ogre_vendor/lib:${workspaceFolder}/install/interfaces/lib:${workspaceFolder}/install/${input:rosPkg}/lib:${workspaceFolder}/install/${input:rosPkg}/lib/${input:rosPkg}"
+        },
+        {
+          "name": "PYTHONPATH",
+          "value": "/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages:${workspaceFolder}/install/interfaces/local/lib/python3.10/dist-packages"
+        }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "ROS2: 构建（colcon build）"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "videoPath",
+      "type": "promptString",
+      "description": "测试视频路径",
+      "default": "${workspaceFolder}/media/test.avi"
+    },
+    {
+      "id": "cameraInfo",
+      "type": "promptString",
+      "description": "相机标定 YAML 路径",
+      "default": "${workspaceFolder}/config/DA3113952.yaml"
+    },
+    {
+      "id": "rosPkg",
+      "type": "promptString",
+      "description": "ROS 2 包名",
+      "default": "recognition_frame"
+    },
+    {
+      "id": "rosNode",
+      "type": "promptString",
+      "description": "可执行文件名",
+      "default": "recognition_node"
+    }
+  ]
+}

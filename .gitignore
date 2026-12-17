@@ -1,4 +1,5 @@
 /build/
 /install/
 /log/
+/build-cmake-tools/
 __pycache__/

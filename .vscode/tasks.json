@@ -1,0 +1,101 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "shell": {
+      "executable": "/bin/bash",
+      "args": [
+        "-c"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "label": "ROS2: 构建（colcon build）",
+      "type": "shell",
+      "command": "source /opt/ros/humble/setup.bash && colcon build --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "ROS2: 清理并重新构建",
+      "type": "shell",
+      "command": "rm -rf build install log && source /opt/ros/humble/setup.bash && colcon build --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "ROS2: 启动回放（camera_frame）",
+      "type": "shell",
+      "command": "source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 launch camera_frame source.launch.py source:=video video_path:=\"${input:videoPath}\" camera_info_url:=\"file://${input:cameraInfo}\"",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "ROS2: 启动识别（回放 + 识别节点）",
+      "type": "shell",
+      "command": "source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 launch recognition_frame recognize.launch.py source:=video video_path:=\"${input:videoPath}\" camera_info_url:=\"file://${input:cameraInfo}\"",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "ROS2: 运行任意节点（ros2 run）",
+      "type": "shell",
+      "command": "source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 run ${input:rosPkg} ${input:rosNode}",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "videoPath",
+      "type": "promptString",
+      "description": "测试视频路径",
+      "default": "${workspaceFolder}/media/test.avi"
+    },
+    {
+      "id": "cameraInfo",
+      "type": "promptString",
+      "description": "相机标定 YAML 路径",
+      "default": "${workspaceFolder}/config/DA3113952.yaml"
+    },
+    {
+      "id": "rosPkg",
+      "type": "promptString",
+      "description": "ROS 2 包名",
+      "default": "recognition_frame"
+    },
+    {
+      "id": "rosNode",
+      "type": "promptString",
+      "description": "可执行文件名",
+      "default": "recognition_node"
+    }
+  ]
+}

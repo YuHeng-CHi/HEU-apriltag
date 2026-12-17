@@ -1,0 +1,50 @@
+{
+  "ROS2.distro": "humble",
+  "ros.distro": "humble",
+  "python.autoComplete.extraPaths": [
+    "/opt/ros/humble/lib/python3.10/site-packages",
+    "/opt/ros/humble/local/lib/python3.10/dist-packages"
+  ],
+  "python.analysis.extraPaths": [
+    "/opt/ros/humble/lib/python3.10/site-packages",
+    "/opt/ros/humble/local/lib/python3.10/dist-packages"
+  ],
+  "files.associations": {
+    "*.launch": "xml",
+    "*.launch.py": "python",
+    "*.urdf": "xml",
+    "*.xacro": "xml"
+  },
+  "cmake.configureOnOpen": true,
+  "cmake.sourceDirectory": "${workspaceFolder}/src/recognition_frame",
+  "cmake.buildDirectory": "${workspaceFolder}/build-cmake-tools/recognition_frame",
+  "cmake.generator": "Unix Makefiles",
+  "cmake.configureSettings": {
+    "CMAKE_EXPORT_COMPILE_COMMANDS": true
+  },
+  "cmake.environment": {
+    "CMAKE_PREFIX_PATH": "/opt/ros/humble:${workspaceFolder}/install/interfaces",
+    "AMENT_PREFIX_PATH": "/opt/ros/humble:${workspaceFolder}/install/interfaces",
+    "LD_LIBRARY_PATH": "/opt/ros/humble/lib:/opt/ros/humble/lib/x86_64-linux-gnu:${workspaceFolder}/install/interfaces/lib"
+  },
+  "C_Cpp.files.exclude": {
+    "**/.vscode/**": true,
+    "**/build/**": true,
+    "**/install/**": true,
+    "**/log/**": true,
+    "**/build-cmake-tools/**": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/install/**": true,
+    "**/log/**": true,
+    "**/build-cmake-tools/**": true
+  },
+  "search.exclude": {
+    "**/build/**": true,
+    "**/install/**": true,
+    "**/log/**": true,
+    "**/build-cmake-tools/**": true
+  },
+  "ROS2.lastShownWelcomeVersion": "1.4.0"
+}

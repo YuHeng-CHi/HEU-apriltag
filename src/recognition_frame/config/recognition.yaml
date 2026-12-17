@@ -16,7 +16,7 @@
 
     # ---- 解算与输出 ----
     output_frame_id: "camera_frame"  # 位姿输出使用的坐标系
-    max_reproj_error_px: 2.0         # 平均重投影误差门限（像素）
+    max_reproj_error_px: 2.0         # RMSE 重投影误差门限（像素）
     publish_debug_image: true        # 是否发布 /recognition/debug_image
 
     # ---- 输入看门狗 ----
