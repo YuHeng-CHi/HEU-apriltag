@@ -23,6 +23,10 @@ class RecognitionFrameNode : public rclcpp::Node{
 public:
     RecognitionFrameNode() : Node("recognition_frame_node"){
         last_image_time_ = now();
+        // 挂载创建回调组
+        image_callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+        camera_info_callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+        timer_callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
         //挂载发布器
         pub_board_pos_ = this -> create_publisher<geometry_msgs::msg::PoseStamped>("/recognition/board_pose",10);
         pub_debug_image_ = this -> create_publisher<sensor_msgs::msg::Image>("/recognition/debug_image",rclcpp::SensorDataQoS());
@@ -52,10 +56,7 @@ public:
             [this]() { onTimer(); },
              timer_callback_group_);
         
-        //挂载创建回调组
-        image_callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
-        camera_info_callback_group_  = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
-        timer_callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+
     }
 
 //回调函数
@@ -70,8 +71,10 @@ private:
     rclcpp::CallbackGroup::SharedPtr timer_callback_group_;
 
     //功能函数
+    void makePoseMsg(const geometry_msgs::msg::PoseStamped::SharedPtr& pose_msg, const cv::Mat& rvec, const cv::Mat& tvec);
     cv::Mat tranferMsgtoMat(const sensor_msgs::msg::Image::ConstSharedPtr& msg);
     void writeMsgMeta(const sensor_msgs::msg::Image::ConstSharedPtr& msg);
+    
     //初始化配置参数
     const double watchdog_period_sec_ = this ->declare_parameter<double>("watchdog_period_sec",0.1);
     const double input_timeout_sec_ = this -> declare_parameter<double>("input_timeout_sec", 1.0);
@@ -83,9 +86,11 @@ private:
     const double square_length_m_ = this -> declare_parameter<double>("square_length_m", 0.15);
     const double marker_length_m_ = this -> declare_parameter<double>("marker_length_m", 0.12);
     const bool legacy_pattern_ = this -> declare_parameter<bool>("legacy_pattern", true);
+    const CV_Algorithm::Board board_{squares_x_, squares_y_, static_cast<float>(square_length_m_),static_cast<float>(marker_length_m_), dictionary_, legacy_pattern_};
     const std::string output_frame_id_ = this -> declare_parameter<std::string>("output_frame_id", "camera_frame");
     const bool publish_debug_image_ = this -> declare_parameter<bool>("publish_debug_image", true);
     bool input_stale_ = false;
+
     //初始化成员变量
     Data_Type::Msg_Meta msg_meta;
     rclcpp::Time last_image_time_;
@@ -94,10 +99,16 @@ private:
     std::mutex state_mutex_;//多线程状态机
     rclcpp::TimerBase::SharedPtr watchdog_timer_;
 
+    // 历史有效位姿
+    geometry_msgs::msg::Pose last_pose_;
+    rclcpp::Time last_pose_stamp_{0, 0, RCL_ROS_TIME};
+    bool has_last_pose_ = false;
+
     //挂载发布器
     rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr pub_board_pos_;
     rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr pub_debug_image_;
     rclcpp::Publisher<interfaces::msg::BoardObservation>::SharedPtr pub_board_observation_;
+
     //挂载订阅器
     rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr sub_camera_info_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_camera_image_;

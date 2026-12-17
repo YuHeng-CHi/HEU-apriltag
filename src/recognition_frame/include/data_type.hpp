@@ -1,6 +1,7 @@
 #pragma once
 
 #include<vector>
+#include <optional>
 #include <string>
 #include <cstdint>
 #include <cstddef>
@@ -31,5 +32,28 @@ namespace Data_Type{
         uint32_t step;//行步进
         uint8_t is_bigendian;//字节序标志
     };
-    
+
+    //状态码
+    enum class FrameStatus
+    {
+        SUCCESS,
+        INVALID_IMAGE,
+        NO_CAMERA_INFO,
+        INVALID_CALIBRATION,
+        NO_MARKER,
+        TOO_FEW_CORNERS,
+        INVALID_CORNER_DATA,
+        PNP_FAILED,
+        HIGH_REPROJECTION_ERROR,
+        INPUT_TIMEOUT
+    };
+
+    // 单帧结果：失败时保留已检测的角点，只有通过全部检查才填入位姿。
+    struct FrameResult{
+        FrameStatus status = FrameStatus::INVALID_IMAGE;
+        Detection detection;
+        std::optional<double> rmse_px;
+        cv::Mat rvec;
+        cv::Mat tvec;
+    };
 }

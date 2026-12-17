@@ -7,6 +7,7 @@
 
 namespace CV_Algorithm{
     namespace{
+        //GPT补充设计的检验词典功能，学到了！
         cv::Ptr<cv::aruco::Dictionary> getDictionaryByName(const std::string& dictionary_name){
             static const std::unordered_map<std::string, cv::aruco::PREDEFINED_DICTIONARY_NAME> dictionaries = {
                 {"DICT_4X4_50", cv::aruco::DICT_4X4_50},
@@ -41,23 +42,16 @@ namespace CV_Algorithm{
     }
 
     Board::Board(
-        int squares_x, int squares_y,
+        int squares_x_, int squares_y_,
         float square_length_m, float marker_length_m,
         const std::string& dictionary_name,
         bool legacy_pattern)
         : dictionary_(getDictionaryByName(dictionary_name)),
-          board_(cv::aruco::CharucoBoard::create(
-              squares_x, squares_y, square_length_m, marker_length_m, dictionary_)),
+          board_(cv::aruco::CharucoBoard::create(squares_x_, squares_y_, square_length_m, marker_length_m, dictionary_)),
           params_(cv::aruco::DetectorParameters::create()){
         params_ -> minMarkerDistanceRate = 0.035;
-#if (CV_VERSION_MAJOR > 4) || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
-        board_ -> setLegacyPattern(legacy_pattern);
-#else
-        (void)legacy_pattern;
-#endif
     }
 
-    //Board
     Data_Type::Detection Board::detect_charuco (const cv::Mat& image) const {
         Data_Type::Detection dete;
         //遍历ArUco marker的角点，获取角点的id
@@ -74,10 +68,6 @@ namespace CV_Algorithm{
         }
         return dete;
     };
-
-    std::vector<cv::Point3f> Board::three_dim_coordinate_corner() const{
-        return board_ -> chessboardCorners;
-    }
 
     double Board::reprojectionRMSE(
         const std::vector<cv::Point3f>& objectPoints,  //3D物象
@@ -99,5 +89,96 @@ namespace CV_Algorithm{
         return std::sqrt(sumSq / static_cast<double>(projected.size()));
     };
 
+    Data_Type::FrameResult Board::evaluateFrame(
+        const cv::Mat& img, const cv::Mat& K, const cv::Mat& dist,
+        int min_corners, double max_rmse
+    ) const {
+        Data_Type::FrameResult frame;
+        if (img.empty())
+            return frame;
+        // 检测 ArUco 和 ChArUco 角点，并尝试估计位姿
+        frame.detection = detect_charuco(img);
+        frame.status = estimatePose(frame, K, dist, min_corners, max_rmse);
+        return frame;
+    }
+
+    cv::Point3f Board::getCenterPoints(
+        const cv::Mat& rvec,
+        const cv::Mat& tvec
+    ) const {
+        const auto size = board_->getChessboardSize();
+        const float length = board_->getSquareLength();
+        auto center = cv::Point3f(size.width * length / 2.0f,size.height * length / 2.0f,0.0f);
+        cv::Mat R;
+        cv::Rodrigues(rvec, R);
+
+        return cv::Point3f(
+            R.at<double>(0, 0) * center.x + R.at<double>(0, 1) * center.y + R.at<double>(0, 2) * center.z + tvec.at<double>(0),
+            R.at<double>(1, 0) * center.x + R.at<double>(1, 1) * center.y + R.at<double>(1, 2) * center.z + tvec.at<double>(1),
+            R.at<double>(2, 0) * center.x + R.at<double>(2, 1) * center.y + R.at<double>(2, 2) * center.z + tvec.at<double>(2)
+        );
+    }
+
+    cv::Quatd Board::getQuaternion(const cv::Mat &rvec) const{
+        cv::Mat R;
+        cv::Rodrigues(rvec, R);
+        cv::Quatd q = cv::Quatd::createFromRotMat(R).normalize();
+        return q;
+    }
+
+
+    Data_Type::FrameStatus Board::estimatePose(
+        Data_Type::FrameResult &frame, const cv::Mat &K, const cv::Mat &dist,
+        int min_corners, double max_rmse) const
+    {
+        using Data_Type::FrameStatus;
+        const auto& dete = frame.detection;
+        if (dete.ArUco_Marker_Ids.empty())
+            return FrameStatus::NO_MARKER;
+
+        if (K.empty())
+            return FrameStatus::NO_CAMERA_INFO;
+
+        if (K.rows != 3 || K.cols != 3 || (!dist.empty()) && !cv::checkRange(dist))
+            return FrameStatus::INVALID_CALIBRATION;
+
+        if (dete.ChArUco_Ids.size() != dete.ChArUco_Pixels.size())
+            return FrameStatus::INVALID_CORNER_DATA;
+
+        if (dete.ChArUco_Ids.size() < 4 ||
+            dete.ChArUco_Ids.size() < static_cast<size_t>(min_corners))
+            return FrameStatus::TOO_FEW_CORNERS;
+
+        //帧角点ID排列三维点,保证与像素点一一对应。
+        const auto& corners = board_-> chessboardCorners;//获取棋盘格角点的三维坐标
+        std::vector<cv::Point3f> objectPoints;
+
+        objectPoints.reserve(dete.ChArUco_Ids.size());
+        for (const int id : dete.ChArUco_Ids) {
+            if (id < 0)
+                return FrameStatus::INVALID_CORNER_DATA;
+            objectPoints.push_back(corners[id]);
+        }
+
+        //SolvePnP求解位姿，返回旋转向量和平移向量
+        cv::Mat rvec, tvec;
+        if (!cv::aruco::estimatePoseCharucoBoard(
+                dete.ChArUco_Pixels, dete.ChArUco_Ids, board_, K, dist, rvec, tvec))
+            return FrameStatus::PNP_FAILED;
+
+        if (!cv::checkRange(tvec) || !cv::checkRange(rvec))//检查旋转向量和平移向量是否有效，这个api是opencv提供的，检查矩阵中的元素是否在有效范围内
+            return FrameStatus::PNP_FAILED;
+        
+        //计算重投影误差，返回 RMSE（像素）
+        const double rmse = reprojectionRMSE(
+            objectPoints, dete.ChArUco_Pixels, K, dist, rvec, tvec);
+        frame.rmse_px = rmse;
+        if (!std::isfinite(rmse) || rmse > max_rmse)
+            return FrameStatus::HIGH_REPROJECTION_ERROR;
+
+        frame.rvec = rvec;
+        frame.tvec = tvec;
+        return FrameStatus::SUCCESS;
+    }
 
 }//namespace
