@@ -13,6 +13,7 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
     {
         std::lock_guard<std::mutex> state_lock(state_mutex_);
         last_image_time_ = now();
+        input_stale_ = false;
     }
     //互斥锁定，更新Camera_Info
     sensor_msgs::msg::CameraInfo::ConstSharedPtr info;
@@ -66,8 +67,8 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
             last_pose_stamp_ = pose_msg->header.stamp;
             has_last_pose_ = true;
         }
-        //这里需要更新，再构造消息
 
+        //这里需要更新，再构造消息
         makeBoardObservationMsg(board_observation_msg, frame);
     }
 
@@ -90,34 +91,44 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
 
 //看门狗定时器
 void RecognitionFrameNode::onTimer(){
-    interfaces::msg::BoardObservation obs;
+    const auto obs = std::make_shared<interfaces::msg::BoardObservation>();
     bool should_publish = false;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        const rclcpp::Duration elapsed_time = now() - last_image_time_;//过去的时间
-        input_stale_ = elapsed_time > rclcpp::Duration::from_seconds(input_timeout_sec_);//周期
+
+        const auto current_time =now();
+
+        const rclcpp::Duration elapsed_time = current_time - last_image_time_;//过去的时间
+        input_stale_ = elapsed_time > rclcpp::Duration::from_seconds(input_timeout_sec_);//判断是否断流，默认1s断流，100ms喂狗
+
         if (input_stale_) {
-            // 用当前 ROS 时间构造超时状态：
-            // pose_valid=false, tag_ids={}, last_pose 不刷新, pose_age_sec=now-last_pose_stamp
-            should_publish = true;
+            //断流发布的数据
+            Data_Type::FrameResult frame;
+            frame.status = Data_Type::FrameStatus::INPUT_TIMEOUT;
+            makeBoardObservationMsg(obs , frame);
+        }else{
+            return;//没断流退出
         }
     }
     if (should_publish) {
-        pub_board_observation_->publish(obs);  // 解锁后发布
+        pub_board_observation_-> publish(*obs);  // 解锁后发布
     }
 }
 
 void RecognitionFrameNode::makeBoardObservationMsg(
-    const interfaces::msg::BoardObservation::SharedPtr &board_observation_msg,
+    const interfaces::msg::BoardObservation::SharedPtr& board_observation_msg,
     const Data_Type::FrameResult &frame_result
     ){  
-        board_observation_msg -> header.stamp = msg_meta.stamp;
-        board_observation_msg -> header.frame_id = msg_meta.frame_id;
+        //判断观察的状态
+        const auto timeout = frame_result.status == Data_Type::FrameStatus::INPUT_TIMEOUT;
+
+        board_observation_msg -> header.stamp = timeout ? now() : msg_meta.stamp;
+        board_observation_msg -> header.frame_id = timeout ? output_frame_id_ : msg_meta.frame_id;
 
         board_observation_msg->tag_ids = frame_result.detection.ArUco_Marker_Ids;
         board_observation_msg -> pose_valid = (frame_result.status == Data_Type::FrameStatus::SUCCESS);
         board_observation_msg->has_last_pose = has_last_pose_;
-        board_observation_msg-> input_stale = input_stale_;
+        board_observation_msg-> input_stale = timeout;
 
         if (has_last_pose_) {
             board_observation_msg->last_pose = last_pose_;
