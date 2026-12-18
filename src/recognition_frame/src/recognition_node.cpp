@@ -55,7 +55,7 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
     // if (frame.status == FrameStatus::SUCCESS || input_stale_){
     //     makeBoardObservationMsg(board_observation_msg, frame);
     // }
-    
+    auto board_observation_msg = std::make_shared<interfaces::msg::BoardObservation>();
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
@@ -67,7 +67,7 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
             has_last_pose_ = true;
         }
         //这里需要更新，再构造消息
-        auto board_observation_msg = std::make_shared<interfaces::msg::BoardObservation>();
+
         makeBoardObservationMsg(board_observation_msg, frame);
     }
 
