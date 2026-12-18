@@ -147,20 +147,6 @@ namespace CV_Algorithm{
                 cv::aruco::drawDetectedCornersCharuco(debugImg, dete.ChArUco_Pixels, dete.ChArUco_Ids);
             }
 
-            //失败检测
-            if(frame.status != Data_Type::FrameStatus::SUCCESS) {
-                return debugImg;//如果失败，直接返回绘制的图像,项目要求
-            }
-
-            // 找到板子中心
-            cv::Point3f center = getCenterPoints(frame.rvec, frame.tvec);
-            const cv::Vec3d centerVec(center.x, center.y, center.z);
-
-            //绘制坐标轴
-            if (frame.status == Data_Type::FrameStatus::SUCCESS) {
-                cv::aruco::drawAxis(debugImg, K, dist, frame.rvec, centerVec, 0.23f);//测试坐标轴实际23合适
-            }
-
             //绘制显示状态
             std::string str;
             cv::Scalar color;
@@ -178,10 +164,15 @@ namespace CV_Algorithm{
                 color = cv::Scalar(0,0,255);
             }
             //绘制文字
-            const auto text = cv::format("x: %.4f m, y: %.4f m, z: %.4f m", center.x, center.y, center.z);
-            cv::putText(debugImg, str, {20, 40},cv::FONT_HERSHEY_SIMPLEX,1.0, color, 2, cv::LINE_AA);
-            cv::putText(debugImg, text, cv::Point(10, 30), cv::FONT_HERSHEY_SIMPLEX, 0.8, 2);
-            
+            cv::putText(debugImg, str, {20, 40}, cv::FONT_HERSHEY_SIMPLEX,
+                        1.0, color, 2, cv::LINE_AA);
+            if (state.center) {
+                const auto& p = *state.center;
+                const auto text = cv::format("X: %.4f m, Y: %.4f m, Z: %.4f m",
+                                             p[0], p[1], p[2]);
+                cv::putText(debugImg, text, {20, 80}, cv::FONT_HERSHEY_SIMPLEX,
+                            0.8, color, 2, cv::LINE_AA);
+            }
 
         return debugImg;
     }

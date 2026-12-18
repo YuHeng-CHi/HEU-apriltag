@@ -81,7 +81,7 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
     if (publish_debug_image_ /*&& frame.status == FrameStatus::SUCCESS*/)//文档描述失败帧也发布
     {
         Data_Type::DebugState state;
-        if(has_last_pose_){
+        if (board_observation_msg->has_last_pose) {
             //因为已经构造了obs消息，这里直接复用
             const auto& ptr = board_observation_msg -> last_pose.position;
 
