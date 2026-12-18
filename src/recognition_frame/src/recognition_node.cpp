@@ -106,6 +106,7 @@ void RecognitionFrameNode::onTimer(){
             Data_Type::FrameResult frame;
             frame.status = Data_Type::FrameStatus::INPUT_TIMEOUT;
             makeBoardObservationMsg(obs , frame);
+            should_publish = true;
         }else{
             return;//没断流退出
         }
@@ -133,7 +134,7 @@ void RecognitionFrameNode::makeBoardObservationMsg(
         if (has_last_pose_) {
             board_observation_msg->last_pose = last_pose_;
             board_observation_msg->last_pose_stamp = last_pose_stamp_;
-            board_observation_msg->pose_age_sec = (msg_meta.stamp - last_pose_stamp_).seconds();
+            board_observation_msg->pose_age_sec = ((timeout ? now() : msg_meta.stamp) - last_pose_stamp_).seconds();
         }else{
             board_observation_msg->pose_age_sec = -1.0;
         }
