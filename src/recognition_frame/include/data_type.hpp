@@ -56,4 +56,11 @@ namespace Data_Type{
         cv::Mat rvec;
         cv::Mat tvec;
     };
+
+    struct DebugState {
+        //cv::Vec3d center;
+        std::optional<cv::Vec3d> center;//GPT建议改进使用新的API-std::optional：因为中心不一定被解算出来。
+        double pose_age_sec = -1.0;
+    };
+
 }

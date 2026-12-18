@@ -80,7 +80,16 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
 
     if (publish_debug_image_ /*&& frame.status == FrameStatus::SUCCESS*/)//文档描述失败帧也发布
     {
-        cv::Mat debug_img = board_.drawDebugImage(img, K, dist, frame);
+        Data_Type::DebugState state;
+        if(has_last_pose_){
+            //因为已经构造了obs消息，这里直接复用
+            const auto& ptr = board_observation_msg -> last_pose.position;
+
+            state.center.emplace(ptr.x , ptr.y , ptr.z);
+            state.pose_age_sec = board_observation_msg -> pose_age_sec;
+        }
+
+        cv::Mat debug_img = board_.drawDebugImage(img, K, dist, frame,state);
         auto debug_msg = cv_bridge::CvImage(msg->header, "bgr8", debug_img).toImageMsg();
         pub_debug_image_->publish(*debug_msg);
     }

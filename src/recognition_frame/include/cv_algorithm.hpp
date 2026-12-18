@@ -33,8 +33,13 @@ namespace CV_Algorithm{
         cv::Quatd getQuaternion(const cv::Mat &rvec) const;
         //调试图绘制
         cv::Mat drawDebugImage(
-            const cv::Mat& img, const cv::Mat& K, const cv::Mat& dist,
-            const Data_Type::FrameResult& frame) const;
+            const cv::Mat& img, 
+            const cv::Mat& K, 
+            const cv::Mat& dist,
+            const Data_Type::FrameResult& frame,
+            const Data_Type::DebugState& state
+        ) const;
+
     private:
         Data_Type::Detection detect_charuco (const cv::Mat& image) const;
         Data_Type::FrameStatus estimatePose(
