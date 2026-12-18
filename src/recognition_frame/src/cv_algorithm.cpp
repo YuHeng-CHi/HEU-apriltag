@@ -126,6 +126,47 @@ namespace CV_Algorithm{
         return q;
     }
 
+    cv::Mat Board::drawDebugImage(
+        const cv::Mat &img,
+        const cv::Mat &K,
+        const cv::Mat &dist,
+        const Data_Type::FrameResult &frame) const {
+            //创建img的副本用于绘制
+            cv::Mat debugImg = img.clone();
+            const auto& dete = frame.detection;
+
+            //绘制检测到的ArUco marker
+            if (!dete.ArUco_Marker_Ids.empty()) {
+                cv::aruco::drawDetectedMarkers(debugImg, dete.ArUco_Marker_Pixels, dete.ArUco_Marker_Ids);
+            }
+            
+            //绘制检测到的ChArUco内角点
+            if (!dete.ChArUco_Ids.empty()) {
+                cv::aruco::drawDetectedCornersCharuco(debugImg, dete.ChArUco_Pixels, dete.ChArUco_Ids);
+            }
+
+            //失败检测
+            if(frame.status != Data_Type::FrameStatus::SUCCESS) {
+                return debugImg;//如果失败，直接返回绘制的图像,项目要求
+            }
+
+            // 找到板子中心
+            cv::Point3f center = getCenterPoints(frame.rvec, frame.tvec);
+            const cv::Vec3d centerVec(center.x, center.y, center.z);
+
+            //绘制坐标轴
+            if (frame.status == Data_Type::FrameStatus::SUCCESS) {
+                cv::aruco::drawAxis(debugImg, K, dist, frame.rvec, centerVec, 0.23f);//测试坐标轴实际23合适
+            }
+
+            //绘制文字
+            const auto text = cv::format("x: %.4f m, y: %.4f m, z: %.4f m", center.x, center.y, center.z);
+            
+            cv::putText(debugImg, text, cv::Point(10, 30), cv::FONT_HERSHEY_SIMPLEX, 0.8, 2);
+            
+
+        return debugImg;
+    }
 
     Data_Type::FrameStatus Board::estimatePose(
         Data_Type::FrameResult &frame, const cv::Mat &K, const cv::Mat &dist,

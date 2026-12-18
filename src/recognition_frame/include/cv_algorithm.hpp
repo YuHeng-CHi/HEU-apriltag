@@ -24,14 +24,17 @@ namespace CV_Algorithm{
         Data_Type::FrameResult evaluateFrame(
             const cv::Mat& img, const cv::Mat& K, const cv::Mat& dist,
             int min_corners, double max_rmse) const;
-        // 位姿转换
+        // 中心坐标位姿转换
         cv::Point3f getCenterPoints(
             const cv::Mat& rvec, 
             const cv::Mat& tvec
         ) const;
         //四元数计算
         cv::Quatd getQuaternion(const cv::Mat &rvec) const;
-
+        //调试图绘制
+        cv::Mat drawDebugImage(
+            const cv::Mat& img, const cv::Mat& K, const cv::Mat& dist,
+            const Data_Type::FrameResult& frame) const;
     private:
         Data_Type::Detection detect_charuco (const cv::Mat& image) const;
         Data_Type::FrameStatus estimatePose(

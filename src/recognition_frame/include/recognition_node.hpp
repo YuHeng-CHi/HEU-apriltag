@@ -71,6 +71,7 @@ private:
     rclcpp::CallbackGroup::SharedPtr timer_callback_group_;
 
     //功能函数
+    void makeBoardObservationMsg(const interfaces::msg::BoardObservation::SharedPtr& board_observation_msg, const Data_Type::FrameResult& frame_result);
     void makePoseMsg(const geometry_msgs::msg::PoseStamped::SharedPtr& pose_msg, const cv::Mat& rvec, const cv::Mat& tvec);
     cv::Mat tranferMsgtoMat(const sensor_msgs::msg::Image::ConstSharedPtr& msg);
     void writeMsgMeta(const sensor_msgs::msg::Image::ConstSharedPtr& msg);

@@ -51,6 +51,11 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
         makePoseMsg(pose_msg, frame.rvec, frame.tvec);
     }
 
+    // auto board_observation_msg = std::make_shared<interfaces::msg::BoardObservation>();
+    // if (frame.status == FrameStatus::SUCCESS || input_stale_){
+    //     makeBoardObservationMsg(board_observation_msg, frame);
+    // }
+    
 
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
@@ -61,14 +66,25 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
             last_pose_stamp_ = pose_msg->header.stamp;
             has_last_pose_ = true;
         }
+        //这里需要更新，再构造消息
+        auto board_observation_msg = std::make_shared<interfaces::msg::BoardObservation>();
+        makeBoardObservationMsg(board_observation_msg, frame);
     }
 
 
 
     if (frame.status == FrameStatus::SUCCESS){
-
         pub_board_pos_->publish(*pose_msg);
     }
+
+    if (publish_debug_image_ /*&& frame.status == FrameStatus::SUCCESS*/)//文档描述失败帧也发布
+    {
+        cv::Mat debug_img = board_.drawDebugImage(img, K, dist, frame);
+        auto debug_msg = cv_bridge::CvImage(msg->header, "bgr8", debug_img).toImageMsg();
+        pub_debug_image_->publish(*debug_msg);
+    }
+
+    pub_board_observation_->publish(*board_observation_msg);
 }
 
 
@@ -90,6 +106,27 @@ void RecognitionFrameNode::onTimer(){
         pub_board_observation_->publish(obs);  // 解锁后发布
     }
 }
+
+void RecognitionFrameNode::makeBoardObservationMsg(
+    const interfaces::msg::BoardObservation::SharedPtr &board_observation_msg,
+    const Data_Type::FrameResult &frame_result
+    ){  
+        board_observation_msg -> header.stamp = msg_meta.stamp;
+        board_observation_msg -> header.frame_id = msg_meta.frame_id;
+
+        board_observation_msg->tag_ids = frame_result.detection.ArUco_Marker_Ids;
+        board_observation_msg -> pose_valid = (frame_result.status == Data_Type::FrameStatus::SUCCESS);
+        board_observation_msg->has_last_pose = has_last_pose_;
+        board_observation_msg-> input_stale = input_stale_;
+
+        if (has_last_pose_) {
+            board_observation_msg->last_pose = last_pose_;
+            board_observation_msg->last_pose_stamp = last_pose_stamp_;
+            board_observation_msg->pose_age_sec = (msg_meta.stamp - last_pose_stamp_).seconds();
+        }else{
+            board_observation_msg->pose_age_sec = -1.0;
+        }
+    }
 
 void RecognitionFrameNode::makePoseMsg(const geometry_msgs::msg::PoseStamped::SharedPtr &pose_msg, const cv::Mat &rvec, const cv::Mat &tvec){
     
