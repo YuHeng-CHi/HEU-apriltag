@@ -12,11 +12,13 @@
   <depend>rclcpp</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
+  <depend>visualization_msgs</depend>
   <depend>cv_bridge</depend>
   <depend>interfaces</depend>
   <depend>libopencv-dev</depend>
 
   <exec_depend>camera_frame</exec_depend>
+  <exec_depend>foxglove_bridge</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 

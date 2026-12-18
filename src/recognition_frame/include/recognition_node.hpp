@@ -18,6 +18,7 @@
 #include"data_type.hpp"
 //algorithm
 #include"cv_algorithm.hpp"
+#include "foxglove_board.hpp"
 
 class RecognitionFrameNode : public rclcpp::Node{
 public:
@@ -109,6 +110,8 @@ private:
     rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr pub_board_pos_;
     rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr pub_debug_image_;
     rclcpp::Publisher<interfaces::msg::BoardObservation>::SharedPtr pub_board_observation_;
+    FoxgloveBoardPublisher foxglove_board_{
+        *this, squares_x_ * square_length_m_, squares_y_ * square_length_m_};
 
     //挂载订阅器
     rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr sub_camera_info_;

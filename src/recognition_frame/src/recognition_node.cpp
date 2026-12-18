@@ -95,6 +95,7 @@ void RecognitionFrameNode::onImage(const sensor_msgs::msg::Image::ConstSharedPtr
     }
 
     pub_board_observation_->publish(*board_observation_msg);
+    foxglove_board_.publish(*board_observation_msg);
 }
 
 
@@ -122,6 +123,7 @@ void RecognitionFrameNode::onTimer(){
     }
     if (should_publish) {
         pub_board_observation_-> publish(*obs);  // 解锁后发布
+        foxglove_board_.publish(*obs);
     }
 }
 

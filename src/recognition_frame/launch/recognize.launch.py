@@ -1,6 +1,7 @@
 # recognition_frame 识别节点 launch。
 # source:=video  启动 camera_frame 回放 + recognition_frame 识别节点；
-# source:=live   只启动识别节点（实车相机驱动自行发布 /camera/front/* 话题）。
+# source:=live   使用实车相机驱动发布的 /camera/front/* 话题。
+# 两种模式默认启动本机 Foxglove Bridge，已有 Bridge 时传 foxglove:=false。
 # 识别参数默认从 share/recognition_frame/config/recognition.yaml 加载，
 # 可以用 params_file 换一份参数文件，或用 launch 参数临时覆盖其中几项。
 import os
@@ -9,6 +10,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription,
                             OpaqueFunction)
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -40,7 +42,7 @@ def launch_setup(context, *args, **kwargs):
     )
 
     if source == 'live':
-        # 实车模式：相机由车端驱动发布，这里只起识别节点
+        # 实车模式：相机由车端驱动发布，不启动视频回放。
         return [recognition]
 
     video_path = LaunchConfiguration('video_path').perform(context)
@@ -71,7 +73,7 @@ def generate_launch_description():
         # 运行模式：video 连回放一起起，live 只起识别
         DeclareLaunchArgument(
             'source', default_value='video', choices=['video', 'live'],
-            description='video: replay + recognition; live: recognition only'),
+            description='video: replay recorded footage; live: use external camera topics'),
         # 视频模式必填：视频文件路径
         DeclareLaunchArgument(
             'video_path', default_value='',
@@ -95,6 +97,22 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'debug', default_value='true', choices=['true', 'false'],
             description='Publish /recognition/debug_image.'),
+        DeclareLaunchArgument(
+            'foxglove', default_value='true', choices=['true', 'false'],
+            description='Start the local Foxglove WebSocket bridge.'),
+        DeclareLaunchArgument(
+            'foxglove_port', default_value='8765',
+            description='Local port for the Foxglove bridge.'),
+        Node(
+            package='foxglove_bridge',
+            executable='foxglove_bridge',
+            condition=IfCondition(LaunchConfiguration('foxglove')),
+            output='screen',
+            parameters=[{
+                'address': '127.0.0.1',
+                'port': ParameterValue(LaunchConfiguration('foxglove_port'), value_type=int),
+            }],
+        ),
         # source 的值要在执行阶段才能读取，所以用 OpaqueFunction 决定是否启动回放
         OpaqueFunction(function=launch_setup),
     ])
