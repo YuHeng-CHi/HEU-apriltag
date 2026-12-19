@@ -23,14 +23,14 @@
 
 ## 如何启动
 
-0. 在项目根目录检查并安装 Foxglove Bridge、OpenCV 等依赖
+0. 检查并安装 Foxglove Bridge、OpenCV 等依赖（Ubuntu 22.04 + ROS 2 Humble）。[GPT给出]
 
 ``` bash
-source /opt/ros/humble/setup.bash
-test -f /etc/ros/rosdep/sources.list.d/20-default.list || sudo rosdep init
-rosdep update
-rosdep install --from-paths src --ignore-src -y
-rosdep check --from-paths src --ignore-src
+sudo apt update
+sudo apt install -y build-essential cmake python3-colcon-common-extensions \
+  libopencv-dev libopencv-contrib-dev ros-humble-cv-bridge \
+  ros-humble-camera-info-manager ros-humble-visualization-msgs ros-humble-foxglove-bridge
+dpkg-query -W libopencv-dev libopencv-contrib-dev ros-humble-foxglove-bridge
 ```
 
 1. 加载环境并编译
