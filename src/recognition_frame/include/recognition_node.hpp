@@ -87,8 +87,7 @@ private:
     const int squares_y_ = this -> declare_parameter<int>("squares_y", 6);
     const double square_length_m_ = this -> declare_parameter<double>("square_length_m", 0.15);
     const double marker_length_m_ = this -> declare_parameter<double>("marker_length_m", 0.12);
-    const bool legacy_pattern_ = this -> declare_parameter<bool>("legacy_pattern", true);
-    const CV_Algorithm::Board board_{squares_x_, squares_y_, static_cast<float>(square_length_m_),static_cast<float>(marker_length_m_), dictionary_, legacy_pattern_};
+    const CV_Algorithm::Board board_{squares_x_, squares_y_, static_cast<float>(square_length_m_),static_cast<float>(marker_length_m_), dictionary_};
     const std::string output_frame_id_ = this -> declare_parameter<std::string>("output_frame_id", "camera_frame");
     const bool publish_debug_image_ = this -> declare_parameter<bool>("publish_debug_image", true);
     bool input_stale_ = false;

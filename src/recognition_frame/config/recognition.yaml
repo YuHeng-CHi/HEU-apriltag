@@ -11,7 +11,6 @@
     squares_y: 6                  # Y 方向格数
     square_length_m: 0.15         # 每格边长（米）
     marker_length_m: 0.12         # marker 边长（米）
-    legacy_pattern: true          # OpenCV 4.6+ 兼容 4.5.x 打印的板图案
     min_charuco_corners: 6        # 至少多少个 ChArUco 内角点才尝试解算
 
     # ---- 解算与输出 ----

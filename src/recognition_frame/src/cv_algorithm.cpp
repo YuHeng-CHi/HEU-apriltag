@@ -44,8 +44,7 @@ namespace CV_Algorithm{
     Board::Board(
         int squares_x_, int squares_y_,
         float square_length_m, float marker_length_m,
-        const std::string& dictionary_name,
-        bool legacy_pattern)
+        const std::string& dictionary_name)
         : dictionary_(getDictionaryByName(dictionary_name)),
           board_(cv::aruco::CharucoBoard::create(squares_x_, squares_y_, square_length_m, marker_length_m, dictionary_)),
           params_(cv::aruco::DetectorParameters::create()){
@@ -189,7 +188,7 @@ namespace CV_Algorithm{
         if (K.empty())
             return FrameStatus::NO_CAMERA_INFO;
 
-        if (K.rows != 3 || K.cols != 3 || (!dist.empty()) && !cv::checkRange(dist))
+        if (K.rows != 3 || K.cols != 3 || (!dist.empty() && !cv::checkRange(dist)))
             return FrameStatus::INVALID_CALIBRATION;
 
         if (dete.ChArUco_Ids.size() != dete.ChArUco_Pixels.size())

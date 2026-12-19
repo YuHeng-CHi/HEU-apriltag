@@ -19,8 +19,7 @@ namespace CV_Algorithm{
     public:
         Board(int squares_x_, int squares_y_,
               float square_length_m, float marker_length_m,
-              const std::string& dictionary_name,
-              bool legacy_pattern = true);
+              const std::string& dictionary_name);
         Data_Type::FrameResult evaluateFrame(
             const cv::Mat& img, const cv::Mat& K, const cv::Mat& dist,
             int min_corners, double max_rmse) const;
