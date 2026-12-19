@@ -101,7 +101,7 @@ def generate_launch_description():
             'foxglove', default_value='true', choices=['true', 'false'],
             description='Start the local Foxglove WebSocket bridge.'),
         DeclareLaunchArgument(
-            'foxglove_port', default_value='8765',
+            'foxglove_port', default_value='8999',
             description='Local port for the Foxglove bridge.'),
         Node(
             package='foxglove_bridge',

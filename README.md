@@ -23,6 +23,16 @@
 
 ## 如何启动
 
+0. 在项目根目录检查并安装 Foxglove Bridge、OpenCV 等依赖
+
+``` bash
+source /opt/ros/humble/setup.bash
+test -f /etc/ros/rosdep/sources.list.d/20-default.list || sudo rosdep init
+rosdep update
+rosdep install --from-paths src --ignore-src -y
+rosdep check --from-paths src --ignore-src
+```
+
 1. 加载环境并编译
    
 ``` bash
@@ -39,7 +49,7 @@ ros2 launch recognition_frame recognize.launch.py \
   camera_info_url:="file://$PWD/config/DA3113952.yaml"
 ```
 
-3. 在Foxglove上填写控制台打印的端口号。
+3. 在Foxglove上填写控制台打印的端口号，默认8999。
 
 ## 关于话题、
 
